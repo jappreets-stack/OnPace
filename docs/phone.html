@@ -772,7 +772,7 @@ body.one{position:relative;display:flex;flex-direction:column;height:100dvh;max-
       if(walking){
         var SPEED=(0.42*walker.clientHeight/1.047)/Math.max(200,lane.clientWidth);
         if(hold>0){ hold-=dt; if(hold<=0){ p=p0(); atGoal=false; heroMood='walk'; } }
-        else{ p+=dt*SPEED; if(p>=1){ p=1; hold=3.2; atGoal=true; heroMood='celebrate'; sound.goal(); } }
+        else{ p+=dt*SPEED; if(p>=1){ p=1; hold=3.2; atGoal=true; heroMood='celebrate'; sound.goal(); if(window.Confetti&&!document.body.classList.contains('away')) Confetti(walker); } }
         word.style.setProperty('--p',p.toFixed(4));
         var sNew=Math.round(p*GOAL/10)*10; if(sNew!==steps){ steps=sNew; show(); }
       }

@@ -910,3 +910,37 @@
     GRID: { width: 100, height: 140 }
   };
 })(typeof window !== 'undefined' ? window : this);
+
+// Confetti when the walk reaches the goal: one burst from above the mini-me, in the page's own colors.
+(function (w) {
+  if (!w || !w.document) return;
+  w.Confetti = function (from) {
+    if (w.matchMedia && w.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var d = w.document, old = d.getElementById('confetti'); if (old) old.remove();
+    var c = d.createElement('canvas'), dpr = Math.min(2, w.devicePixelRatio || 1), W = w.innerWidth, H = w.innerHeight;
+    c.id = 'confetti'; c.width = W * dpr; c.height = H * dpr; c.setAttribute('aria-hidden', 'true');
+    c.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:60';
+    d.body.appendChild(c);
+    var x = c.getContext('2d'), r = from.getBoundingClientRect(), ox = r.left + r.width / 2, oy = r.top + r.height * .2;
+    var cs = w.getComputedStyle(d.documentElement), go = cs.getPropertyValue('--go').trim() || '#22c55e', ink = cs.getPropertyValue('--ink').trim() || '#1f2024';
+    var cols = [go, go, ink, '#f5b83d', '#ff6b8b', '#4aa8ff'], n = W < 700 ? 100 : 130, ps = [], sc = Math.max(.9, Math.min(1.5, W / 900));
+    for (var i = 0; i < n; i++) {
+      var a = -Math.PI / 2 + (Math.random() - .5) * 2.3, v = (380 + Math.random() * 620) * sc;
+      ps.push({ x: ox, y: oy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, s: (5 + Math.random() * 6) * sc, c: cols[i % cols.length],
+        r: Math.random() * 6.3, vr: (Math.random() - .5) * 14, k: Math.random() < .3 });
+    }
+    var t0 = null, last = null, LIFE = 2.8;
+    (function frame(t) {
+      if (t0 === null) { t0 = t; last = t; } var dt = Math.min(.05, (t - last) / 1000), age = (t - t0) / 1000; last = t;
+      if (age > LIFE || !c.parentNode) { c.remove(); return; }
+      x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H); x.globalAlpha = Math.max(0, Math.min(1, (LIFE - age) / .7));
+      for (var i = 0; i < ps.length; i++) {
+        var p = ps[i]; p.vy += 1500 * sc * dt; p.vx *= (1 - 1.6 * dt); p.vy *= (1 - .9 * dt); p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+        x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c;
+        if (p.k) { x.beginPath(); x.arc(0, 0, p.s * .45, 0, 6.3); x.fill(); } else x.fillRect(-p.s / 2, -p.s * .3 * Math.abs(Math.cos(p.r * 1.3)) - .5, p.s, p.s * .6 * Math.abs(Math.cos(p.r * 1.3)) + 1);
+        x.restore();
+      }
+      w.requestAnimationFrame(frame);
+    })(w.performance.now());
+  };
+})(typeof window !== 'undefined' ? window : this);

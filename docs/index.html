@@ -399,7 +399,7 @@ h2{margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.03em;font-size:cl
 
   <section class="say" aria-label="What OnPace answers">
     <div class="wrap">
-      <p id="say"><span>Am</span> <span>I</span> <span class="key">on pace</span> <span>for</span> <span>today?</span> <span>If</span> <span>not,</span> <span class="key">walk 9 minutes.</span></p>
+      <p id="say"><span>Am</span> <span>I</span> <span class="key">on pace</span> <span>for</span> <span>today?</span> <span>If</span> <span>not,</span> <span class="key">how long do I walk</span> <span>to</span> <span>catch</span> <span>up?</span></p>
     </div>
   </section>
 
@@ -760,7 +760,7 @@ h2{margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.03em;font-size:cl
       if(!walking){ requestAnimationFrame(walk); return; }
       var SPEED=(0.42*walker.clientHeight/1.047)/Math.max(200,lane.clientWidth);
       if(hold>0){ hold-=dt; if(hold<=0){ p=0.05; atGoal=false; heroMood='walk'; } }
-      else{ p+=dt*SPEED; if(p>=1){ p=1; hold=3.2; atGoal=true; heroMood='celebrate'; sound.goal(); } }
+      else{ p+=dt*SPEED; if(p>=1){ p=1; hold=3.2; atGoal=true; heroMood='celebrate'; sound.goal(); if(window.Confetti) Confetti(walker); } }
       word.style.setProperty('--p',p.toFixed(4));
       var sNew=Math.round(p*GOAL/10)*10; if(sNew!==steps){ steps=sNew; show(); }
       requestAnimationFrame(walk);
