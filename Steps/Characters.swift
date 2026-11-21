@@ -296,10 +296,12 @@ struct CharacterView: View {
     let mood: Mood
     var look: Look? = nil   // nil = the classic look for this character (watch, for now)
     var prop: Prop? = nil   // carried while walking
+    @Environment(\.colorScheme) private var scheme   // light or dark screen behind the mini-me (shoe outline)
 
     var body: some View {
         TimelineView(.animation) { timeline in
             let t = timeline.date.timeIntervalSinceReferenceDate
+            let dark = scheme == .dark
             let look = look ?? Look.classic(avatar)
             Canvas { ctx, size in
                 // Everyone is drawn on a 100 x 140 grid, scaled to fit.
@@ -307,9 +309,9 @@ struct CharacterView: View {
                 ctx.translateBy(x: (size.width - 100 * s) / 2, y: (size.height - 140 * s) / 2)
                 ctx.scaleBy(x: s, y: s)
                 switch avatar {
-                case .golfer: Golfer.draw(&ctx, mood: mood, t: t, look: look, prop: mood == .walk ? prop : nil)
-                case .baller: Baller.draw(&ctx, mood: mood, t: t, look: look, prop: mood == .walk ? prop : nil)
-                case .ripped: Ripped.draw(&ctx, mood: mood, t: t, look: look, prop: mood == .walk ? prop : nil)
+                case .golfer: Golfer.draw(&ctx, mood: mood, t: t, look: look, prop: mood == .walk ? prop : nil, dark: dark)
+                case .baller: Baller.draw(&ctx, mood: mood, t: t, look: look, prop: mood == .walk ? prop : nil, dark: dark)
+                case .ripped: Ripped.draw(&ctx, mood: mood, t: t, look: look, prop: mood == .walk ? prop : nil, dark: dark)
                 }
             }
         }
@@ -343,15 +345,15 @@ enum Pen {
         ctx.fill(Path(ellipseIn: CGRect(x: 28, y: 131, width: 44, height: 7)), with: .color(.black.opacity(0.3)))
     }
 
-    // A shoe in the outfit color with a thin outline in the opposite tone (dark on light colors,
-    // white on dark colors), so it shows on any background.
-    static func shoe(_ ctx: inout GraphicsContext, _ foot: CGPoint, _ swatch: Swatch) {
+    // A shoe in the outfit color with a thin outline that stands out from the screen behind it:
+    // dark on a light screen, white on a dark screen (gray where that would match the shoe itself).
+    static func shoe(_ ctx: inout GraphicsContext, _ foot: CGPoint, _ swatch: Swatch, dark: Bool) {
         ctx.fill(Path(roundedRect: CGRect(x: foot.x - 6, y: foot.y - 2, width: 12, height: 6), cornerRadius: 3),
                  with: .color(swatch.color))
-        let (r, g, b) = swatch.rgb
-        let light = 0.299 * r + 0.587 * g + 0.114 * b > 0.55
+        var line: Swatch = dark ? .white : .black
+        if line == swatch { line = .gray }
         ctx.stroke(Path(roundedRect: CGRect(x: foot.x - 5.5, y: foot.y - 1.5, width: 11, height: 5), cornerRadius: 2.5),
-                   with: .color(light ? Swatch.black.color : Swatch.white.color), lineWidth: 1)
+                   with: .color(line.color), lineWidth: 1)
     }
 
     // An hourglass torso for the curvy body: shoulders, a narrower waist, wider hips.
@@ -587,7 +589,8 @@ enum Golfer {
     }
 
 
-    static func draw(_ ctx: inout GraphicsContext, mood: Mood, t: Double, look: Look, prop: Prop? = nil) {
+    static func draw(_ ctx: inout GraphicsContext, mood: Mood, t: Double, look: Look, prop: Prop? = nil,
+                     dark: Bool = false) {
         Pen.shadow(&ctx)
 
         var bob = 0.0, spread = 5.0, liftL = 0.0, liftR = 0.0
@@ -639,7 +642,7 @@ enum Golfer {
             let hip = CGPoint(x: hipX, y: 90)
             let foot = Pen.reach(hip, angle, 38 - lift)
             Pen.line(&body, hip, foot, skort ? look.skin.color : pants, skort ? 7 : 9)
-            Pen.shoe(&body, foot, look.main)
+            Pen.shoe(&body, foot, look.main, dark: dark)
         }
         if skort { skirt(&body) }
 
@@ -709,7 +712,8 @@ enum Baller {
     }
 
 
-    static func draw(_ ctx: inout GraphicsContext, mood: Mood, t: Double, look: Look, prop: Prop? = nil) {
+    static func draw(_ ctx: inout GraphicsContext, mood: Mood, t: Double, look: Look, prop: Prop? = nil,
+                     dark: Bool = false) {
         let skin = look.skin.color
         Pen.shadow(&ctx)
 
@@ -767,7 +771,7 @@ enum Baller {
             let hip = CGPoint(x: hipX, y: 92)
             let foot = Pen.reach(hip, angle, 36)
             Pen.line(&body, hip, foot, skin, 8)
-            Pen.shoe(&body, foot, look.main)
+            Pen.shoe(&body, foot, look.main, dark: dark)
         }
         shorts(&body, look: look)
 
@@ -840,7 +844,8 @@ enum Ripped {
         ctx.fill(Path(CGRect(x: hand.x - 6, y: hand.y + 8, width: 12, height: 3)), with: .color(look.accent.color))
     }
 
-    static func draw(_ ctx: inout GraphicsContext, mood: Mood, t: Double, look: Look, prop: Prop? = nil) {
+    static func draw(_ ctx: inout GraphicsContext, mood: Mood, t: Double, look: Look, prop: Prop? = nil,
+                     dark: Bool = false) {
         let shorts = look.main.color
         Pen.shadow(&ctx)
 
@@ -904,14 +909,14 @@ enum Ripped {
                 let foot = CGPoint(x: kneeX, y: 133 - bob)
                 Pen.line(&body, CGPoint(x: hipX, y: 92), knee, shorts, 11)
                 Pen.line(&body, knee, foot, look.skin.color, 8)
-                Pen.shoe(&body, foot, look.main)
+                Pen.shoe(&body, foot, look.main, dark: dark)
             }
         } else {
             for (hipX, angle, lift) in [(44.0, -6.0, liftL), (56.0, 6.0, liftR)] {
                 let hip = CGPoint(x: hipX, y: 90)
                 let foot = Pen.reach(hip, angle, 38 - lift)
                 Pen.line(&body, hip, foot, look.skin.color, 9)
-                Pen.shoe(&body, foot, look.main)
+                Pen.shoe(&body, foot, look.main, dark: dark)
             }
             Ripped.shorts(&body, look: look)
         }

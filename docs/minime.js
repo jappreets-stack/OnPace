@@ -179,12 +179,15 @@
   function shadow() {
     ellipsePath(28, 131, 44, 7); fill(BLACK, 0.3);
   }
-  // A shoe in the outfit color with a thin outline in the opposite tone, so it shows on any background.
+  // A shoe in the outfit color with a thin outline that stands out from the page behind it:
+  // dark on a light page, white on a dark page (gray where that would match the shoe itself).
+  var onDark = false;
   function shoe(foot, color) {
     color = color || WHITE;
     rrPath(foot.x - 6, foot.y - 2, 12, 6, 3); fill(color);
-    var light = 0.299 * color[0] + 0.587 * color[1] + 0.114 * color[2] > 0.55;
-    rrPath(foot.x - 5.5, foot.y - 1.5, 11, 5, 2.5); stroke(light ? SWATCH.black : SWATCH.white, 1);
+    var line = onDark ? SWATCH.white : SWATCH.black;
+    if (line === color) line = SWATCH.gray;
+    rrPath(foot.x - 5.5, foot.y - 1.5, 11, 5, 2.5); stroke(line, 1);
   }
   // An hourglass torso for the female body: shoulders, a narrower waist, wider hips.
   function hourglassPath(y0, y1, sw, ww, hw) {
@@ -784,6 +787,7 @@
 
     var prev = c;
     c = ctx;
+    onDark = !!opts.dark;
     c.save();
     c.translate(x + (w - 100 * s) / 2, y + (h - 140 * s) / 2);
     c.scale(s, s);
@@ -807,6 +811,7 @@
     var s = Math.min(w / 44, h / 54);
     var prev = c;
     c = ctx;
+    onDark = !!opts.dark;
     c.save();
     c.translate(x + (w - 44 * s) / 2, y + (h - 54 * s) / 2);
     c.scale(s, s);
@@ -868,6 +873,18 @@
     var now = function () { return (root.performance && performance.now ? performance.now() : Date.now()) / 1000; };
     var STILL_T = 0.2;                        // a mid-stride frame for the still picture
 
+    var tick = 0, autoDark = false;
+    // Is the page behind this canvas dark? (first ancestor with a solid background color)
+    function darkBehind(el) {
+      for (; el && el.nodeType === 1; el = el.parentNode) {
+        var m = /rgba?\(([^)]+)\)/.exec(getComputedStyle(el).backgroundColor || '');
+        if (!m) continue;
+        var v = m[1].split(/[ ,\/]+/).map(parseFloat);
+        if (v.length > 3 && v[3] < 0.5) continue;
+        return (0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]) / 255 < 0.45;
+      }
+      return false;
+    }
     function fit() {
       var dpr = root.devicePixelRatio || 1;
       var w = canvas.clientWidth || canvas.width, h = canvas.clientHeight || canvas.height;
@@ -882,9 +899,10 @@
       raf = root.requestAnimationFrame(frame);
       var st = (typeof getState === 'function' ? getState() : getState) || {};
       var resized = fit();
+      if (st.dark == null && (++tick % 30 === 1)) autoDark = darkBehind(canvas);
       var still = !!(mq && mq.matches);
       if (still) {
-        var key = JSON.stringify([st.avatar, st.mood, st.look, st.prop, st.t]);
+        var key = JSON.stringify([st.avatar, st.mood, st.look, st.prop, st.t, st.dark, autoDark]);
         if (key === lastKey && !resized) return;
         lastKey = key;
       } else {
@@ -894,6 +912,7 @@
       ctx.setTransform(dpr, 0, 0, canvas.height / (cssH || 1), 0, 0);
       ctx.clearRect(0, 0, cssW, cssH);
       draw(ctx, { avatar: st.avatar, mood: st.mood, look: st.look, prop: st.prop,
+                  dark: st.dark != null ? st.dark : autoDark,
                   t: st.t != null ? st.t : (still ? STILL_T : now()),
                   x: 0, y: 0, width: cssW, height: cssH });
     }
