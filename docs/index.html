@@ -148,11 +148,18 @@ header,.status,.picker,.lede{transition:opacity .6s ease}
 /* the sentence */
 .say{border-top:1px solid var(--line);padding:clamp(48px,9vw,120px) 0}
 .say p{margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.035em;line-height:.98;font-size:clamp(2.4rem,8.6vw,7.4rem);text-wrap:balance}
-.say span{color:var(--mute);transition:color .35s}
-.say span.on{color:var(--ink)}
-.say span.key.on{color:var(--go)}
-[data-style="night"] .say span{color:var(--line)}
-[data-style="night"] .say span.on{color:var(--ink)}
+#say span{color:var(--mute);transition:color .35s}
+#say span.on{color:var(--ink)}
+#say span.key.on{color:var(--go)}
+.ans{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,3vw,48px);margin-top:clamp(36px,6vw,88px);padding-top:clamp(18px,2.4vw,28px);border-top:1px solid var(--line)}
+.ans .lab{grid-column:1/-1;color:var(--mute)}
+.ans div{display:flex;flex-direction:column;gap:8px}
+.ans div .mono{color:var(--mute)}
+.ans b{font-weight:800;font-stretch:112%;letter-spacing:-.03em;line-height:1;font-size:clamp(1.9rem,4.6vw,3.9rem);white-space:nowrap}
+.ans p{margin:0;color:var(--soft);font-size:1.05rem;line-height:1.45;max-width:26ch;font-weight:500;font-stretch:100%;letter-spacing:0}
+@media (max-width:800px){.ans{grid-template-columns:1fr}}
+[data-style="night"] #say span{color:var(--line)}
+[data-style="night"] #say span.on{color:var(--ink)}
 
 h2{margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.03em;font-size:clamp(1.8rem,4.6vw,3.6rem);line-height:1}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:clamp(20px,4vw,44px)}
@@ -327,7 +334,7 @@ h2{margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.03em;font-size:cl
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .curve circle,.eq i{animation:none!important}
-  .say span,.ring .face,body{transition:none}
+  #say span,.ring .face,body{transition:none}
 }
 </style>
 </head>
@@ -337,8 +344,8 @@ h2{margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.03em;font-size:cl
   <div class="bar mono">
     <span><span class="dot"></span>OnPace</span>
     <nav>
-      <a href="#minime" class="hide-s">Mini-me</a>
       <a href="#features" class="hide-s">Features</a>
+      <a href="#minime" class="hide-s">Mini-me</a>
       <a href="#screens" class="hide-s">Screens</a>
       <a href="privacy.html">Privacy</a>
       <a href="#get">Get it</a>
@@ -400,22 +407,11 @@ h2{margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.03em;font-size:cl
   <section class="say" aria-label="What OnPace answers">
     <div class="wrap">
       <p id="say"><span>Am</span> <span>I</span> <span class="key">on pace</span> <span>for</span> <span>today?</span> <span>If</span> <span>not,</span> <span class="key">how long do I walk</span> <span>to</span> <span>catch</span> <span>up?</span></p>
-    </div>
-  </section>
-
-  <section class="build" id="minime">
-    <div class="wrap">
-      <div class="head"><div><h2>Build your mini-me</h2><p class="lead">In OnPace you design a small character that looks like you. Start one here. It takes over the walk at the top of this page.</p></div><span class="mono">Drawn with the app's own code</span></div>
-      <div class="bgrid">
-        <div class="stage">
-          <canvas id="stageCv" role="img" aria-label="Your mini-me"></canvas>
-          <button class="btn" type="button" id="shuffle">Surprise me</button>
-        </div>
-        <div class="side2">
-          <div class="opts" id="opts"></div>
-          <p class="more">Glasses, beards, outfits, poses and more are waiting in the app.</p>
-          <a class="btn ghost" href="#get">Take it for a walk</a>
-        </div>
+      <div class="ans" aria-label="What OnPace tells you">
+        <span class="mono lab">OnPace answers it, all day</span>
+        <div><span class="mono">Are you behind?</span><b>843 behind</b><p>Walk 9 minutes to catch up.</p></div>
+        <div><span class="mono">When will you finish?</span><b>8:40 PM</b><p>At this pace you reach 10,000 steps by then.</p></div>
+        <div><span class="mono">How far to go?</span><b>3,600 left</b><p>Steps left to your goal, one tap on the ring.</p></div>
       </div>
     </div>
   </section>
@@ -444,7 +440,7 @@ h2{margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.03em;font-size:cl
         <div class="demo"><div class="rows"><div><b>Hike</b><span>4,210 steps · 2.0 mi</span></div><div><b>Dog walk</b><span>1,380 steps · 0.7 mi</span></div></div></div></article>
 
       <article class="tile"><span class="n mono">06 · Mini-me</span><h3>Make it look like you</h3><p>Pick your skin tone, hair, outfit, glasses and colors. It walks when you walk, celebrates at your goal and slumps when you are behind.</p>
-        <div class="demo"><canvas class="mini mm" id="miniTile" aria-hidden="true"></canvas><a class="pill" href="#minime" style="text-decoration:none">Build yours ↑</a></div></article>
+        <div class="demo"><canvas class="mini mm" id="miniTile" aria-hidden="true"></canvas><a class="pill" href="#minime" style="text-decoration:none">Build yours ↓</a></div></article>
 
       <article class="tile"><span class="n mono">07 · Styles</span><h3>Pick your look</h3><p>Clean minimal, 16-bit adventure, or Cozy pastel in 8 color sets. Your watch follows your phone.</p>
         <div class="demo"><div class="chips"><button class="chip" type="button" data-set="minimal"><i style="background:#22c55e"></i>Minimal</button><button class="chip" type="button" data-set="cozy"><i style="background:linear-gradient(135deg,#ffc2a0,#b6a4ee)"></i>Cozy</button><button class="chip" type="button" data-set="retro"><i style="background:#f5b921;border-radius:2px"></i>16-bit</button></div></div></article>
@@ -465,6 +461,23 @@ h2{margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.03em;font-size:cl
       <article class="tile key"><span class="n mono">12 · Private</span><h3>It stays on your devices</h3><p>OnPace reads your steps from Apple Health and keeps everything on your iPhone and Apple Watch.</p>
         <div class="demo"><div class="tags"><span>No account</span><span>No ads</span><span>No tracking</span></div></div></article>
 
+    </div>
+  </section>
+
+  <section class="build" id="minime">
+    <div class="wrap">
+      <div class="head"><div><h2>Build your mini-me</h2><p class="lead">In OnPace you design a small character that looks like you. Start one here. It takes over the walk at the top of this page.</p></div><span class="mono">Drawn with the app's own code</span></div>
+      <div class="bgrid">
+        <div class="stage">
+          <canvas id="stageCv" role="img" aria-label="Your mini-me"></canvas>
+          <button class="btn" type="button" id="shuffle">Surprise me</button>
+        </div>
+        <div class="side2">
+          <div class="opts" id="opts"></div>
+          <p class="more">Glasses, beards, outfits, poses and more are waiting in the app.</p>
+          <a class="btn ghost" href="#get">Take it for a walk</a>
+        </div>
+      </div>
     </div>
   </section>
 

@@ -145,11 +145,18 @@ header,.status,.picker,.lede{transition:opacity .6s ease}
 /* the sentence */
 .say{border-top:1px solid var(--line);padding:clamp(48px,9vw,120px) 0}
 .say p{margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.035em;line-height:.98;font-size:clamp(2.4rem,8.6vw,7.4rem);text-wrap:balance}
-.say span{color:var(--mute);transition:color .35s}
-.say span.on{color:var(--ink)}
-.say span.key.on{color:var(--go)}
-[data-style="night"] .say span{color:var(--line)}
-[data-style="night"] .say span.on{color:var(--ink)}
+#say span{color:var(--mute);transition:color .35s}
+#say span.on{color:var(--ink)}
+#say span.key.on{color:var(--go)}
+.ans{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(16px,3vw,48px);margin-top:clamp(36px,6vw,88px);padding-top:clamp(18px,2.4vw,28px);border-top:1px solid var(--line)}
+.ans .lab{grid-column:1/-1;color:var(--mute)}
+.ans div{display:flex;flex-direction:column;gap:8px}
+.ans div .mono{color:var(--mute)}
+.ans b{font-weight:800;font-stretch:112%;letter-spacing:-.03em;line-height:1;font-size:clamp(1.9rem,4.6vw,3.9rem);white-space:nowrap}
+.ans p{margin:0;color:var(--soft);font-size:1.05rem;line-height:1.45;max-width:26ch;font-weight:500;font-stretch:100%;letter-spacing:0}
+@media (max-width:800px){.ans{grid-template-columns:1fr}}
+[data-style="night"] #say span{color:var(--line)}
+[data-style="night"] #say span.on{color:var(--ink)}
 
 h2{margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.03em;font-size:clamp(1.8rem,4.6vw,3.6rem);line-height:1}
 .head{display:flex;justify-content:space-between;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:clamp(20px,4vw,44px)}
@@ -324,7 +331,7 @@ h2{margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.03em;font-size:cl
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .curve circle,.eq i{animation:none!important}
-  .say span,.ring .face,body{transition:none}
+  #say span,.ring .face,body{transition:none}
 }
 
 </style>
