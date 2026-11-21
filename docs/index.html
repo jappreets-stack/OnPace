@@ -158,6 +158,8 @@ header,.status,.picker,.lede{transition:opacity .6s ease}
 .ans b{font-weight:800;font-stretch:112%;letter-spacing:-.03em;line-height:1;font-size:clamp(1.9rem,4.6vw,3.9rem);white-space:nowrap}
 .ans p{margin:0;color:var(--soft);font-size:1.05rem;line-height:1.45;max-width:26ch;font-weight:500;font-stretch:100%;letter-spacing:0}
 @media (max-width:800px){.ans{grid-template-columns:1fr}}
+/* the big page answers 01-03 right under the question, so their cards only show on the phone page (body.one) */
+body:not(.one) .tile.top3{display:none}
 [data-style="night"] #say span{color:var(--line)}
 [data-style="night"] #say span.on{color:var(--ink)}
 
@@ -409,24 +411,24 @@ h2{margin:0;font-weight:800;font-stretch:112%;letter-spacing:-.03em;font-size:cl
       <p id="say"><span>Am</span> <span>I</span> <span class="key">on pace</span> <span>for</span> <span>today?</span> <span>If</span> <span>not,</span> <span class="key">how long do I walk</span> <span>to</span> <span>catch</span> <span>up?</span></p>
       <div class="ans" aria-label="What OnPace tells you">
         <span class="mono lab">OnPace answers it, all day</span>
-        <div><span class="mono">Are you behind?</span><b>843 behind</b><p>Walk 9 minutes to catch up.</p></div>
-        <div><span class="mono">When will you finish?</span><b>8:40 PM</b><p>At this pace you reach 10,000 steps by then.</p></div>
-        <div><span class="mono">How far to go?</span><b>3,600 left</b><p>Steps left to your goal, one tap on the ring.</p></div>
+        <div><span class="mono">01 · Are you behind?</span><b>843 behind</b><p>Walk 9 minutes to catch up.</p></div>
+        <div><span class="mono">02 · When will you finish?</span><b>8:40 PM</b><p>At this pace you reach 10,000 steps by then.</p></div>
+        <div><span class="mono">03 · How far to go?</span><b>3,600 left</b><p>Steps left to your goal, one tap on the ring.</p></div>
       </div>
     </div>
   </section>
 
   <section class="feats wrap" id="features">
-    <div class="head"><h2>Everything it does</h2><span class="mono">12 things · tap the ones that move</span><span class="mono swipehint">Swipe →</span></div>
+    <div class="head"><h2>Everything else it does</h2><span class="mono">9 more things · tap the ones that move</span><span class="mono swipehint">Swipe →</span></div>
     <div class="grid">
 
-      <article class="tile key"><span class="n mono">01 · Catch up</span><h3>Steps turned into minutes</h3><p>Behind? It says by how much and how long a walk fixes it.</p>
+      <article class="tile key top3"><span class="n mono">01 · Catch up</span><h3>Steps turned into minutes</h3><p>Behind? It says by how much and how long a walk fixes it.</p>
         <div class="demo"><span class="pill"><i>843 behind</i> · walk 9 min</span></div></article>
 
-      <article class="tile key"><span class="n mono">02 · Forecast</span><h3>When you will get there</h3><p>The time you reach your goal at today's pace, or how short you would fall.</p>
+      <article class="tile key top3"><span class="n mono">02 · Forecast</span><h3>When you will get there</h3><p>The time you reach your goal at today's pace, or how short you would fall.</p>
         <div class="demo"><div class="timeline"><b></b><em>10,000 by 8:40 PM</em><span>7 AM</span><span>10 PM</span></div></div></article>
 
-      <article class="tile"><span class="n mono">03 · Steps left</span><h3>Tap the ring</h3><p>The number flips from steps taken to steps left, then flips back.</p>
+      <article class="tile top3"><span class="n mono">03 · Steps left</span><h3>Tap the ring</h3><p>The number flips from steps taken to steps left, then flips back.</p>
         <div class="demo"><button class="flipbtn" id="flipBtn" type="button" aria-label="Flip between steps taken and steps left"><span class="big"><span id="flipNum">6,400</span><small id="flipSub">steps today · tap me</small></span></button></div></article>
 
       <article class="tile"><span class="n mono">04 · Pace curve</span><h3>It learns your day</h3><p>Your own 24-hour curve, built from your last 30 days of steps.</p>
