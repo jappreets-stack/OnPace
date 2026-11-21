@@ -179,8 +179,12 @@
   function shadow() {
     ellipsePath(28, 131, 44, 7); fill(BLACK, 0.3);
   }
+  // A shoe in the outfit color with a thin outline in the opposite tone, so it shows on any background.
   function shoe(foot, color) {
-    rrPath(foot.x - 6, foot.y - 2, 12, 6, 3); fill(color || WHITE);
+    color = color || WHITE;
+    rrPath(foot.x - 6, foot.y - 2, 12, 6, 3); fill(color);
+    var light = 0.299 * color[0] + 0.587 * color[1] + 0.114 * color[2] > 0.55;
+    rrPath(foot.x - 5.5, foot.y - 1.5, 11, 5, 2.5); stroke(light ? SWATCH.black : SWATCH.white, 1);
   }
   // An hourglass torso for the female body: shoulders, a narrower waist, wider hips.
   function hourglassPath(y0, y1, sw, ww, hw) {
@@ -463,7 +467,7 @@
     [[45, -spread, liftL], [55, spread, liftR]].forEach(function (l) {
       var hip = P(l[0], 90), foot = reach(hip, l[1], 38 - l[2]);
       line(hip, foot, skort ? SKIN[look.skin] : PANTS, skort ? 7 : 9);
-      shoe(foot);
+      shoe(foot, SWATCH[look.main]);
     });
     if (skort) {
       c.beginPath(); c.moveTo(36, 88); c.lineTo(64, 88); c.lineTo(67, 104); c.lineTo(33, 104); c.closePath();
@@ -563,7 +567,7 @@
     [[45, -spread], [55, spread]].forEach(function (l) {
       var hip = P(l[0], 92), foot = reach(hip, l[1], 36);
       line(hip, foot, skin, 8);
-      shoe(foot, accent);
+      shoe(foot, SWATCH[look.main]);
     });
     rrPath(35, 84, 30, 22, 5); fill(main);
     line(P(36, 86), P(36, 104), accent, 1.5);
@@ -728,13 +732,13 @@
         var knee = P(l[1], 110 - bob), foot = P(l[1], 133 - bob);
         line(P(l[0], 92), knee, shorts, 11);
         line(knee, foot, skin, 8);
-        shoe(foot);
+        shoe(foot, SWATCH[look.main]);
       });
     } else {
       [[44, -6, liftL], [56, 6, liftR]].forEach(function (l) {
         var hip = P(l[0], 90), foot = reach(hip, l[1], 38 - l[2]);
         line(hip, foot, skin, 9);
-        shoe(foot);
+        shoe(foot, SWATCH[look.main]);
       });
       rrPath(35, 84, 30, 17, 4); fill(shorts);
     }

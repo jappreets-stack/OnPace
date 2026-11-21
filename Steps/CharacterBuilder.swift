@@ -54,7 +54,7 @@ struct CharacterBuilder: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                // One outfit color; the trim (collar, shoes) picks a match by itself.
+                // One outfit color (shoes too); the trim (collar) picks a match by itself.
                 ColorDots(title: "Outfit color", options: Swatch.allCases, color: \.color, name: \.name,
                           selection: Binding(get: { look.main },
                                              set: { look.main = $0; look.accent = $0.partner }))

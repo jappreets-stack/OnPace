@@ -129,7 +129,7 @@ nonisolated enum Swatch: String, Codable, CaseIterable, Identifiable {
     case purple, gold, navy, blue, red, orange, green, teal, pink, black, white, gray
     var id: String { rawValue }
     var name: String { rawValue.capitalized }
-    // The second outfit color (collar, jersey trim, shoes), picked to go with the main color.
+    // The second outfit color (collar, jersey trim), picked to go with the main color. Shoes use the main color.
     var partner: Swatch {
         switch self {
         case .gold, .orange, .pink, .white: .navy
@@ -179,8 +179,8 @@ nonisolated struct Look: Equatable, Codable, RawRepresentable {
     var top: GymTop = .tank             // Gym
     var hat: Swatch = .navy          // turban, hijab or cap color
     var hatTrim: Swatch? = nil       // turban folds; nil = a lighter shade of `hat`
-    var main: Swatch = .purple       // polo, shorts
-    var accent: Swatch = .gold       // collar, jersey, shoes
+    var main: Swatch = .purple       // polo, shorts, shoes
+    var accent: Swatch = .gold       // collar, jersey
     var letter: String = "J"         // on the Baller jersey
 
     // The original look: turban, full beard, purple & gold (the app's first mini-me).
@@ -343,9 +343,15 @@ enum Pen {
         ctx.fill(Path(ellipseIn: CGRect(x: 28, y: 131, width: 44, height: 7)), with: .color(.black.opacity(0.3)))
     }
 
-    static func shoe(_ ctx: inout GraphicsContext, _ foot: CGPoint, _ color: Color = .white) {
+    // A shoe in the outfit color with a thin outline in the opposite tone (dark on light colors,
+    // white on dark colors), so it shows on any background.
+    static func shoe(_ ctx: inout GraphicsContext, _ foot: CGPoint, _ swatch: Swatch) {
         ctx.fill(Path(roundedRect: CGRect(x: foot.x - 6, y: foot.y - 2, width: 12, height: 6), cornerRadius: 3),
-                 with: .color(color))
+                 with: .color(swatch.color))
+        let (r, g, b) = swatch.rgb
+        let light = 0.299 * r + 0.587 * g + 0.114 * b > 0.55
+        ctx.stroke(Path(roundedRect: CGRect(x: foot.x - 5.5, y: foot.y - 1.5, width: 11, height: 5), cornerRadius: 2.5),
+                   with: .color(light ? Swatch.black.color : Swatch.white.color), lineWidth: 1)
     }
 
     // An hourglass torso for the curvy body: shoulders, a narrower waist, wider hips.
@@ -633,7 +639,7 @@ enum Golfer {
             let hip = CGPoint(x: hipX, y: 90)
             let foot = Pen.reach(hip, angle, 38 - lift)
             Pen.line(&body, hip, foot, skort ? look.skin.color : pants, skort ? 7 : 9)
-            Pen.shoe(&body, foot)
+            Pen.shoe(&body, foot, look.main)
         }
         if skort { skirt(&body) }
 
@@ -761,7 +767,7 @@ enum Baller {
             let hip = CGPoint(x: hipX, y: 92)
             let foot = Pen.reach(hip, angle, 36)
             Pen.line(&body, hip, foot, skin, 8)
-            Pen.shoe(&body, foot, look.accent.color)
+            Pen.shoe(&body, foot, look.main)
         }
         shorts(&body, look: look)
 
@@ -898,14 +904,14 @@ enum Ripped {
                 let foot = CGPoint(x: kneeX, y: 133 - bob)
                 Pen.line(&body, CGPoint(x: hipX, y: 92), knee, shorts, 11)
                 Pen.line(&body, knee, foot, look.skin.color, 8)
-                Pen.shoe(&body, foot)
+                Pen.shoe(&body, foot, look.main)
             }
         } else {
             for (hipX, angle, lift) in [(44.0, -6.0, liftL), (56.0, 6.0, liftR)] {
                 let hip = CGPoint(x: hipX, y: 90)
                 let foot = Pen.reach(hip, angle, 38 - lift)
                 Pen.line(&body, hip, foot, look.skin.color, 9)
-                Pen.shoe(&body, foot)
+                Pen.shoe(&body, foot, look.main)
             }
             Ripped.shorts(&body, look: look)
         }
