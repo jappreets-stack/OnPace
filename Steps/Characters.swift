@@ -115,7 +115,7 @@ nonisolated enum LipColor: String, Codable, CaseIterable, Identifiable {
 nonisolated enum GolfBottoms: String, Codable, CaseIterable, Identifiable {
     case pants, skort
     var id: String { rawValue }
-    var name: String { rawValue.capitalized }
+    var name: String { self == .skort ? "Skirt" : "Pants" }   // saved value stays "skort"
 }
 
 nonisolated enum GymTop: String, Codable, CaseIterable, Identifiable {

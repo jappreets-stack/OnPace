@@ -851,14 +851,14 @@
     glasses: names(GLASSES_NAMES),
     lashes: [{ id: false, label: 'Off' }, { id: true, label: 'On' }],          // "Eyelashes" toggle
     lips: list(LIPS),
-    bottoms: [{ id: 'pants', label: 'Pants' }, { id: 'skort', label: 'Skort' }],          // Casual only
+    bottoms: [{ id: 'pants', label: 'Pants' }, { id: 'skort', label: 'Skirt' }],          // Casual only
     top: [{ id: 'tank', label: 'Tank top' }, { id: 'sportsTop', label: 'Sports top' }],   // Gym only
     swatch: swatches,
     hat: swatches, hatTrim: swatches, main: swatches, accent: swatches,
     prop: [{ id: 'hikingStick', label: 'Hike' }, { id: 'dog', label: 'Dog walk' }, { id: 'bags', label: 'Shopping' },
            { id: 'balloon', label: 'Theme park' }, { id: 'dumbbells', label: 'Workout' }],
     // Section titles as shown in the app's "Build your mini-me" screen.
-    titles: { body: 'Male or female', avatar: 'Outfit', bottoms: 'Bottoms', top: 'Top', main: 'Outfit color',
+    titles: { body: 'Male or female', avatar: 'Outfit', bottoms: 'Bottoms', top: 'Top', main: 'Shirt color', mainShorts: 'Shorts color',
               letter: 'Jersey letter', skin: 'Skin tone', hair: 'Hair', hairColor: 'Hair & beard color',
               lashes: 'Eyelashes', lips: 'Lip color', beard: 'Beard', glasses: 'Glasses' },
     letterMaxLength: 2                        // uppercased, at most 2 characters

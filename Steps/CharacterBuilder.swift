@@ -42,6 +42,12 @@ struct CharacterBuilder: View {
                     ForEach(Avatar.allCases) { Text($0.name).tag($0) }
                 }
                 .pickerStyle(.segmented)
+                // One color (shoes too), named after what it paints: the Casual shirt, or the Baller / Gym shorts.
+                // The trim (collar, jersey) picks a match by itself.
+                ColorDots(title: avatar == .golfer ? "Shirt color" : "Shorts color",
+                          options: Swatch.allCases, color: \.color, name: \.name,
+                          selection: Binding(get: { look.main },
+                                             set: { look.main = $0; look.accent = $0.partner }))
                 if avatar == .golfer {
                     Picker("Bottoms", selection: $look.bottoms) {
                         ForEach(GolfBottoms.allCases) { Text($0.name).tag($0) }
@@ -54,10 +60,6 @@ struct CharacterBuilder: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                // One outfit color (shoes too); the trim (collar) picks a match by itself.
-                ColorDots(title: "Outfit color", options: Swatch.allCases, color: \.color, name: \.name,
-                          selection: Binding(get: { look.main },
-                                             set: { look.main = $0; look.accent = $0.partner }))
                 if avatar == .baller {
                     HStack {
                         Text("Jersey letter")

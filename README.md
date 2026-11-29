@@ -86,7 +86,7 @@ a hand-drawn animated character that reacts to how your day is going.
 
 **Animated characters** (`Characters.swift`, `CharacterBuilder.swift`)
 - Drawn entirely in code with SwiftUI `Canvas` + `TimelineView` on a 100×140 grid. No image assets.
-- Three outfits with the same poses: Casual (polo with pants or skort), Baller (jersey with your letter),
+- Three outfits with the same poses: Casual (polo with pants or skirt), Baller (jersey with your letter),
   and Gym (tank or sports top)
 - Build your mini-me: male or female body, 6 skin tones, hair and head coverings that fit the body (male: turban,
   short, curly, bald, cap; female: hijab, short, long, long curly, ponytail, braids, bun, cap), beard, glasses,
