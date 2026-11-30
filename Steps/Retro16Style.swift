@@ -273,7 +273,9 @@ enum RetroSprite {
         return rows
     }
 
-    static func palette(_ look: Look) -> [Character: Color] {
+    // Casual outfit with a picked pants / skirt color: the bottoms take that color. Otherwise (tan, Baller, Gym)
+    // they stay a darker shade of the outfit color, as before.
+    static func palette(_ look: Look, avatar: Avatar) -> [Character: Color] {
         let wearsHat = look.hair == .cap || look.hair == .turban || look.hair == .hijab
         let skin = look.skin.rgb, main = look.main.rgb
         return ["H": wearsHat ? look.hat.color : look.hairColor.color, "h": look.foldColor,
@@ -282,7 +284,8 @@ enum RetroSprite {
                 "E": hex(0x101018), "G": hex(0x101018), "g": hex(0x2A2E44), "W": hex(0xE8F4FF),
                 "B": look.hairColor.color, "M": look.beard == .full ? hex(0x7A2E2E) : look.lips.color,
                 "T": look.main.color, "A": look.accent.color, "F": look.accent.color,
-                "P": Color(red: main.0 * 0.62, green: main.1 * 0.62, blue: main.2 * 0.62),
+                "P": avatar == .golfer && look.pants != .tan
+                    ? look.pants.color : Color(red: main.0 * 0.62, green: main.1 * 0.62, blue: main.2 * 0.62),
                 "O": Retro16.ink, "C": hex(0xC8CCD8), "D": hex(0x5A6070)]
     }
 }
@@ -350,7 +353,7 @@ struct Retro16SceneWindow: View {
         let shadow = Color.black.opacity(night ? 0.35 : 0.22)
         px.rect(cx - 5 + lift / 2, feetY, 10 - lift, 1, shadow)
         px.rect(cx - 3 + lift / 2, feetY + 1, 6 - lift, 1, shadow)
-        grid.draw(px, cx - RetroSprite.centerX, feetY - RetroSprite.height - lift, RetroSprite.palette(look))
+        grid.draw(px, cx - RetroSprite.centerX, feetY - RetroSprite.height - lift, RetroSprite.palette(look, avatar: avatar))
     }
 
     private func sky(_ px: Pix, _ cols: Int, _ horizon: Int, _ t: Double, _ tick: Int, _ night: Bool) {
@@ -558,7 +561,7 @@ struct Retro16Sprite: View {
                 let px = Pix(ctx: ctx, p: p)
                 let shadowY = RetroSprite.height + 2   // the row under the feet
                 px.rect(RetroSprite.centerX - 5 + lift / 2, shadowY, 10 - lift, 1, Color.white.opacity(0.18))
-                grid.draw(px, 0, 2 - lift, RetroSprite.palette(look))
+                grid.draw(px, 0, 2 - lift, RetroSprite.palette(look, avatar: avatar))
             }
         }
         .accessibilityHidden(true)
@@ -698,7 +701,7 @@ struct Retro16DayBar: View {
                 let tick = reduceMotion ? 0 : Int(tl.date.timeIntervalSinceReferenceDate * 8)
                 let (grid, _) = RetroSprite.frame(look, avatar: avatar, mood: mood, tick: tick, hop: false)
                 let x = min(max(end - RetroSprite.centerX, -3), cols - RetroSprite.width + 3)
-                grid.draw(px, x, Self.barTop + 1 - RetroSprite.height, RetroSprite.palette(look))
+                grid.draw(px, x, Self.barTop + 1 - RetroSprite.height, RetroSprite.palette(look, avatar: avatar))
             }
         }
         .frame(height: CGFloat(Self.barTop + Self.barRows) * q)

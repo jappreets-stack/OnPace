@@ -74,6 +74,68 @@ struct SessionRecord: Codable, Identifiable {
 
 // MARK: - Sessions card (main screen)
 
+// "Count steps for an activity": a small pill in the top-left corner of Today, on the same line as the Settings gear.
+// It lives up there so the floating Today / History bar can never cover it. Hidden while a session is going
+// (SessionCard shows the live card then).
+struct StartActivityPill: View {
+    let theme: Theme
+    @AppStorage("roundStart") private var roundStart: Double = 0   // 0 = no session going
+    @AppStorage("appStyle") private var appStyle: AppStyle = .minimal
+    @AppStorage(Shared.cozyPaletteKey) private var cozyPalette: CozyPalette = .peach   // redraws when the Cozy colors change
+    @State private var showPicker = false
+
+    var body: some View {
+        Group {
+            if roundStart == 0 {
+                Button { showPicker = true } label: { label }
+                    .buttonStyle(.plain)
+            }
+        }
+        .sheet(isPresented: $showPicker) {
+            SessionPicker(theme: theme) {
+                roundStart = Date.now.timeIntervalSince1970
+                showPicker = false
+            }
+        }
+    }
+
+    private var words: some View {
+        HStack(spacing: 7) {
+            Image(systemName: "play.fill")
+                .foregroundStyle(appStyle == .retro16 ? Retro16.gold : (appStyle == .cozy ? cozyWords : .black))
+            Text("Count steps for an activity")
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .font(.subheadline.weight(.semibold))
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+    }
+
+    // Cozy words follow the PILL, not the screen: dark brown on the pale pills (white was too faint),
+    // white only on the deep purple "Lo-fi sunset" pill. Same in light and dark mode.
+    private var cozyWords: Color {
+        cozyPalette == .dusk ? .white : Color(red: 0.36, green: 0.26, blue: 0.22)
+    }
+
+    @ViewBuilder private var label: some View {
+        switch appStyle {
+        case .retro16:
+            words.foregroundStyle(.white).retro16Panel().contentShape(Rectangle())
+        case .cozy:
+            words.foregroundStyle(cozyWords)
+                .background(LinearGradient(colors: [Cozy.start, Cozy.accent], startPoint: .leading, endPoint: .trailing),
+                            in: Capsule())
+                .shadow(color: Cozy.accent.opacity(0.3), radius: 6, y: 3)
+                .contentShape(Capsule())
+        case .minimal:
+            words.foregroundStyle(.black)
+                .background(theme.done, in: Capsule())
+                .contentShape(Capsule())
+        }
+    }
+}
+
 struct SessionCard: View {
     @ObservedObject var store: StepStore
     let theme: Theme
@@ -88,8 +150,6 @@ struct SessionCard: View {
     @State private var sessionSteps = 0
     @State private var sessionMeters: Double?
     @State private var confirmEnd = false
-    @State private var showPicker = false
-
     private var inSession: Bool { roundStart > 0 }
     private var startDate: Date { Date(timeIntervalSince1970: roundStart) }
     private var records: [SessionRecord] {
@@ -138,60 +198,16 @@ struct SessionCard: View {
                 }
                 .padding(appStyle == .retro16 ? 20 : 16)
                 .styleCard(appStyle)
-            } else if appStyle == .retro16 {
-                // 16-bit adventure: the same button as a blue menu panel.
-                Button { showPicker = true } label: {
-                    HStack(spacing: 10) {
-                        Image(systemName: "play.fill").foregroundStyle(Retro16.gold)
-                        Text("Count steps for an activity").foregroundStyle(.white)
-                    }
-                    .font(.title3.weight(.semibold))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 18)
-                    .retro16Panel()
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.plain)
-            } else if appStyle == .cozy {
-                // Cozy pastel: a soft peach-to-pink pill.
-                Button { showPicker = true } label: {
-                    Label("Count steps for an activity", systemImage: "play.fill")
-                        .font(.title3.weight(.bold))
-                        .foregroundStyle(.white)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 18)
-                        .background(LinearGradient(colors: [Cozy.start, Cozy.accent],
-                                                   startPoint: .leading, endPoint: .trailing),
-                                    in: Capsule())
-                        .shadow(color: Cozy.accent.opacity(0.35), radius: 10, y: 5)
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-            } else {
-                // Not in a session: one big button; the choices are in a sheet.
-                Button { showPicker = true } label: {
-                    Label("Count steps for an activity", systemImage: "play.fill")
-                        .font(.title3.weight(.semibold))
-                        .foregroundStyle(.black)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
-                }
-                .buttonStyle(.borderedProminent)
-                .controlSize(.large)
-                .tint(theme.done)
             }
-        }
-        .sheet(isPresented: $showPicker) {
-            SessionPicker(theme: theme) {
-                sessionSteps = 0
-                sessionMeters = nil
-                roundStart = Date.now.timeIntervalSince1970
-                showPicker = false
-            }
+            // Not in a session: nothing here. The start button is the small pill at the top (StartActivityPill).
         }
         .confirmationDialog("End this \(noun)?", isPresented: $confirmEnd, titleVisibility: .visible) {
             Button("Save \(noun)") { Task { await endSession(save: true) } }
             Button("Discard \(noun)", role: .destructive) { Task { await endSession(save: false) } }
+        }
+        .onChange(of: roundStart) { _, _ in
+            sessionSteps = 0
+            sessionMeters = nil
         }
         // While a session is going, re-count its steps every 30 seconds.
         .task(id: roundStart) {

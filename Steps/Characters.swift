@@ -165,6 +165,21 @@ nonisolated enum Swatch: String, Codable, CaseIterable, Identifiable {
     }
 }
 
+// Casual pants / skirt color: the original tan, or any of the 12 outfit colors.
+nonisolated enum PantsColor: String, Codable, CaseIterable, Identifiable {
+    case tan, purple, gold, navy, blue, red, orange, green, teal, pink, black, white, gray
+    var id: String { rawValue }
+    var name: String { rawValue.capitalized }
+    var color: Color { Swatch(rawValue: rawValue)?.color ?? Color(red: 0.86, green: 0.83, blue: 0.75) }
+    // Thin outline that follows the SCREEN, same rule as the shoes: black on light, white on dark,
+    // gray where that would equal the pants (white pants on light / black pants on dark still get an edge).
+    func outline(dark: Bool) -> Color {
+        var line: Swatch = dark ? .white : .black
+        if line.rawValue == rawValue { line = .gray }
+        return line.color
+    }
+}
+
 // Everything you pick in the character builder. Saved as JSON text in @AppStorage("look").
 nonisolated struct Look: Equatable, Codable, RawRepresentable {
     var skin: SkinTone = .tan
@@ -176,6 +191,7 @@ nonisolated struct Look: Equatable, Codable, RawRepresentable {
     var lashes = false
     var lips: LipColor = .natural
     var bottoms: GolfBottoms = .pants   // Golfer
+    var pants: PantsColor = .tan        // Golfer: color of the pants or skirt
     var top: GymTop = .tank             // Gym
     var hat: Swatch = .navy          // turban, hijab or cap color
     var hatTrim: Swatch? = nil       // turban folds; nil = a lighter shade of `hat`
@@ -242,7 +258,7 @@ nonisolated struct Look: Equatable, Codable, RawRepresentable {
 
     // Missing fields fall back to the defaults, so adding options later never resets your look.
     enum CodingKeys: String, CodingKey {
-        case skin, hair, hairColor, beard, glasses, body, lashes, lips, bottoms, top, hat, hatTrim, main, accent, letter
+        case skin, hair, hairColor, beard, glasses, body, lashes, lips, bottoms, pants, top, hat, hatTrim, main, accent, letter
     }
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
@@ -255,6 +271,7 @@ nonisolated struct Look: Equatable, Codable, RawRepresentable {
         lashes = (try? c.decode(Bool.self, forKey: .lashes)) ?? lashes
         lips = (try? c.decode(LipColor.self, forKey: .lips)) ?? lips
         bottoms = (try? c.decode(GolfBottoms.self, forKey: .bottoms)) ?? bottoms
+        pants = (try? c.decode(PantsColor.self, forKey: .pants)) ?? pants
         top = (try? c.decode(GymTop.self, forKey: .top)) ?? top
         hat = (try? c.decode(Swatch.self, forKey: .hat)) ?? hat
         hatTrim = try? c.decode(Swatch.self, forKey: .hatTrim)
@@ -273,6 +290,7 @@ nonisolated struct Look: Equatable, Codable, RawRepresentable {
         try c.encode(lashes, forKey: .lashes)
         try c.encode(lips, forKey: .lips)
         try c.encode(bottoms, forKey: .bottoms)
+        try c.encode(pants, forKey: .pants)
         try c.encode(top, forKey: .top)
         try c.encode(hat, forKey: .hat)
         try c.encodeIfPresent(hatTrim, forKey: .hatTrim)
@@ -549,8 +567,6 @@ enum Pen {
 // MARK: - Golfer (polo in your main color with an accent collar, swings in a round)
 
 enum Golfer {
-    static let pants = Color(red: 0.86, green: 0.83, blue: 0.75)
-
     static func arm(_ ctx: inout GraphicsContext, shoulder: CGPoint, hand: CGPoint, look: Look) {
         let mid = CGPoint(x: (shoulder.x + hand.x) / 2, y: (shoulder.y + hand.y) / 2)
         arm(&ctx, shoulder: shoulder, elbow: mid, hand: hand, look: look)
@@ -563,14 +579,15 @@ enum Golfer {
         Pen.dot(&ctx, hand, 3.5, look.skin.color)
     }
 
-    static func skirt(_ body: inout GraphicsContext) {
+    static func skirt(_ body: inout GraphicsContext, look: Look, dark: Bool) {
         var skirt = Path()
         skirt.move(to: CGPoint(x: 36, y: 88))
         skirt.addLine(to: CGPoint(x: 64, y: 88))
         skirt.addLine(to: CGPoint(x: 67, y: 104))
         skirt.addLine(to: CGPoint(x: 33, y: 104))
         skirt.closeSubpath()
-        body.fill(skirt, with: .color(pants))
+        body.fill(skirt, with: .color(look.pants.color))
+        body.stroke(skirt, with: .color(look.pants.outline(dark: dark)), style: StrokeStyle(lineWidth: 1, lineJoin: .round))
     }
 
     // Polo with the accent collar and a belt.
@@ -638,13 +655,21 @@ enum Golfer {
         body.translateBy(x: 0, y: bob)
 
         let skort = look.bottoms == .skort
+        if !skort {   // pants outline first, under both legs, so there is one edge around the pair
+            for (hipX, angle, lift) in [(45.0, -spread, liftL), (55.0, spread, liftR)] {
+                let hip = CGPoint(x: hipX, y: 90)
+                // Stops 3 short of the foot: the round end would otherwise poke out under the shoe.
+                Pen.line(&body, hip, Pen.reach(hip, angle, 35 - lift), look.pants.outline(dark: dark), 11)
+            }
+        }
         for (hipX, angle, lift) in [(45.0, -spread, liftL), (55.0, spread, liftR)] {
             let hip = CGPoint(x: hipX, y: 90)
             let foot = Pen.reach(hip, angle, 38 - lift)
-            Pen.line(&body, hip, foot, skort ? look.skin.color : pants, skort ? 7 : 9)
+            if skort { Pen.line(&body, hip, foot, look.skin.color, 7) }
+            else { Pen.line(&body, hip, Pen.reach(hip, angle, 35 - lift), look.pants.color, 9) }
             Pen.shoe(&body, foot, look.main, dark: dark)
         }
-        if skort { skirt(&body) }
+        if skort { skirt(&body, look: look, dark: dark) }
 
         Props.behind(&body, prop)
         let curvy = look.body == .female

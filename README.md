@@ -30,7 +30,7 @@ a hand-drawn animated character that reacts to how your day is going.
   Distance is the real distance Apple Health measured with your own stride, golf workouts from the Workout app included
 - **Tap the ring** (iPhone and watch): the big number flips from steps taken to steps left to your goal, your mini-me
   does a little hop, and after 5 seconds it flips back by itself
-- One **Count steps for an activity** button opens a "What are you doing?" sheet
+- A small **Count steps for an activity** pill at the top opens a "What are you doing?" sheet; while one is going, its card sits right under the ring
 - **Styles:** Clean minimal (default: Apple-style grouped cards, one green ring, SF Symbols), 16-bit adventure
   (original pixel art drawn in code: mountains and a castle by day or under the stars, a gold block ring, a pixel
   mini-me built from your look with walk / stand / slump / celebrate / swing frames, RPG-style menu panels), or
@@ -86,7 +86,7 @@ a hand-drawn animated character that reacts to how your day is going.
 
 **Animated characters** (`Characters.swift`, `CharacterBuilder.swift`)
 - Drawn entirely in code with SwiftUI `Canvas` + `TimelineView` on a 100×140 grid. No image assets.
-- Three outfits with the same poses: Casual (polo with pants or skirt), Baller (jersey with your letter),
+- Three outfits with the same poses: Casual (polo with pants or skirt in a color you pick, outlined so it shows on any background), Baller (jersey with your letter),
   and Gym (tank or sports top)
 - Build your mini-me: male or female body, 6 skin tones, hair and head coverings that fit the body (male: turban,
   short, curly, bald, cap; female: hijab, short, long, long curly, ponytail, braids, bun, cap), beard, glasses,

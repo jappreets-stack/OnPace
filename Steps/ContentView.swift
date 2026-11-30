@@ -326,7 +326,8 @@ struct ContentView: View {
         ScrollView {
             VStack(spacing: 22) {
                 HStack {
-                    Spacer()
+                    StartActivityPill(theme: theme)
+                    Spacer(minLength: 8)
                     Button { showSettings = true } label: {
                         Image(systemName: "gearshape.fill").font(.title3)
                             .foregroundStyle(Cozy.accent)
@@ -359,12 +360,12 @@ struct ContentView: View {
                     .frame(width: 270, height: 270)
                     .padding(8)
                 )
+                SessionCard(store: store, theme: theme)   // live activity card (only while one is going): right under the ring, clear of the bar
                 if store.week.isEmpty == false && store.week.allSatisfy({ $0.steps == 0 }) {
                     NoStepsHelp()
                 }
                 infoRows(symbols: true, tint: Cozy.accent)
                     .cozyCard()
-                SessionCard(store: store, theme: theme)
                 if let error = store.error {
                     Text(error).font(.footnote).foregroundStyle(.red)
                 }
@@ -382,7 +383,8 @@ struct ContentView: View {
         ScrollView {
             VStack(spacing: 22) {
                 HStack {
-                    Spacer()
+                    StartActivityPill(theme: theme)
+                    Spacer(minLength: 8)
                     Button { showSettings = true } label: {
                         Image(systemName: "gearshape").font(.title2)
                             .foregroundStyle(.secondary)
@@ -391,12 +393,12 @@ struct ContentView: View {
                     .accessibilityLabel("Settings")
                 }
                 minimalRing
+                SessionCard(store: store, theme: theme)   // live activity card (only while one is going): right under the ring, clear of the bar
                 if store.week.isEmpty == false && store.week.allSatisfy({ $0.steps == 0 }) {
                     NoStepsHelp()
                 }
                 infoRows(symbols: true)
                     .minimalCard()
-                SessionCard(store: store, theme: theme)
                 if let error = store.error {
                     Text(error).font(.footnote).foregroundStyle(.red)
                 }
@@ -414,7 +416,8 @@ struct ContentView: View {
         return ScrollView {
             VStack(spacing: 18) {
                 HStack {
-                    Spacer()
+                    StartActivityPill(theme: theme)
+                    Spacer(minLength: 8)
                     Retro16GearButton { showSettings = true }
                 }
                 .padding(.bottom, -8)
@@ -441,6 +444,7 @@ struct ContentView: View {
                         .multilineTextAlignment(.center)
                     }
                 )
+                SessionCard(store: store, theme: theme)   // live activity card (only while one is going): right under the ring, clear of the bar
                 if store.week.isEmpty == false && store.week.allSatisfy({ $0.steps == 0 }) {
                     NoStepsHelp()
                 }
@@ -448,7 +452,6 @@ struct ContentView: View {
                     .padding(.horizontal, 18)
                     .padding(.vertical, 6)
                     .retro16Panel()
-                SessionCard(store: store, theme: theme)
                 if let error = store.error {
                     Text(error).font(.footnote).foregroundStyle(.red)
                 }

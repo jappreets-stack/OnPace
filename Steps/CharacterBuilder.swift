@@ -53,6 +53,8 @@ struct CharacterBuilder: View {
                         ForEach(GolfBottoms.allCases) { Text($0.name).tag($0) }
                     }
                     .pickerStyle(.segmented)
+                    ColorDots(title: "\(look.bottoms.name) color", options: PantsColor.allCases, color: \.color,
+                              name: \.name, selection: $look.pants)
                 }
                 if avatar == .ripped {
                     Picker("Top", selection: $look.top) {
