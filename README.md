@@ -4,6 +4,8 @@ A step tracker for **iPhone and Apple Watch**, built with **SwiftUI** and **Heal
 It reads your step count from Apple Health and shows progress toward a daily goal, with
 a hand-drawn animated character that reacts to how your day is going.
 
+**[Download on the App Store](https://apps.apple.com/app/id6832301006)** · [onpacesteps.com](https://onpacesteps.com)
+
 <p align="center">
   <img src="Screenshots/iphone-main.png" width="240" alt="iPhone Today screen, Clean minimal style: green goal ring, character, and a card of pace rows">
   &nbsp;
